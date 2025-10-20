@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Diwali!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Laila:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glow-color: #FFBF00;
+        }
+
+        body {
+            font-family: 'Laila', serif;
+            background-color: #2c003e;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0);
+            background-size: 20px 20px;
+            overflow-x: hidden; /* Prevent horizontal scroll on small screens */
+        }
+
+        .card {
+            background: linear-gradient(145deg, #4a0072, #3b005a);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 191, 0, 0.3);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .glow-title {
+            font-size: 3rem; /* Adjusted for smaller screens */
+            color: #fff;
+            text-shadow:
+                0 0 7px #fff,
+                0 0 10px #fff,
+                0 0 21px #fff,
+                0 0 42px var(--glow-color),
+                0 0 82px var(--glow-color),
+                0 0 92px var(--glow-color),
+                0 0 102px var(--glow-color),
+                0 0 151px var(--glow-color);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @media (min-width: 640px) {
+            .glow-title {
+                font-size: 4rem;
+            }
+        }
+
+
+        @keyframes glow {
+            from {
+                text-shadow:
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #fff,
+                    0 0 20px var(--glow-color),
+                    0 0 35px var(--glow-color),
+                    0 0 40px var(--glow-color),
+                    0 0 50px var(--glow-color),
+                    0 0 75px var(--glow-color);
+            }
+            to {
+                text-shadow:
+                    0 0 10px #fff,
+                    0 0 20px #fff,
+                    0 0 30px #fff,
+                    0 0 40px var(--glow-color),
+                    0 0 70px var(--glow-color),
+                    0 0 80px var(--glow-color),
+                    0 0 100px var(--glow-color),
+                    0 0 150px var(--glow-color);
+            }
+        }
+
+        .diya {
+            width: 100px;
+            height: 50px;
+            background-color: #E67E22;
+            border-radius: 0 0 50px 50px / 0 0 25px 25px;
+            position: relative;
+            margin: 20px auto;
+            border: 2px solid #D35400;
+        }
+
+        .diya::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 20px;
+            background: #F39C12;
+            border-radius: 50%;
+        }
+
+        .flame {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            width: 18px;
+            height: 40px;
+            background: #FFBF00;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            transform: translateX(-50%) rotate(-45deg);
+            animation: flicker 1s ease-in-out infinite alternate;
+            box-shadow: 0 0 10px #FFBF00, 0 0 20px #FFBF00, 0 0 30px #FF4500;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) rotate(-45deg) scaleY(1); opacity: 1; }
+            50% { transform: translateX(-50%) rotate(-43deg) scaleY(1.05); opacity: 0.9; }
+            100% { transform: translateX(-50%) rotate(-45deg) scaleY(1); opacity: 1; }
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid var(--glow-color);
+            width: 30px;
+            height: 30px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center p-4">
+    <canvas id="sparkles-canvas"></canvas>
+
+    <div class="card w-full max-w-lg rounded-2xl p-6 md:p-10 text-center text-white relative overflow-hidden">
+        <h1 class="glow-title font-bold mb-4">Happy Diwali</h1>
+
+        <div class="diya-container">
+            <div class="diya">
+                <div class="flame"></div>
+            </div>
+        </div>
+
+        <div id="wish-container" class="min-h-[100px] flex items-center justify-center bg-purple-900/30 rounded-lg p-4">
+            <div id="loading" class="hidden flex-col items-center justify-center space-y-2">
+                <div class="loader"></div>
+                <p class="text-amber-300 text-sm">Generating a special wish...</p>
+            </div>
+            <p id="initial-prompt" class="text-amber-200">Enter a name below to generate a wish from Dinesh!</p>
+            <p id="ai-wish" class="text-lg md:text-xl text-amber-100 leading-relaxed" style="display: none;"></p>
+        </div>
+
+        <div id="personalize-container" class="mt-6 text-left border-t border-amber-500/30 pt-4">
+             <label for="recipient" class="text-amber-200 text-sm font-semibold block mb-2">To (Recipient's Name)</label>
+             <input type="text" id="recipient" placeholder="E.g., My dear friend" class="w-full bg-purple-900/50 border border-amber-400/50 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:ring-amber-400 focus:border-amber-400 transition-all">
+             <button id="personalize-btn" class="mt-3 w-full bg-amber-500 hover:bg-amber-600 text-purple-900 font-bold py-2 px-4 rounded-lg transition-colors">Generate Wish</button>
+        </div>
+
+        <button id="story-btn" class="mt-6 w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">Tell me a Diwali Story</button>
+    </div>
+
+     <!-- Story Modal -->
+    <div id="story-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50">
+        <div class="card w-full max-w-md rounded-2xl p-6 text-white relative">
+            <button id="close-modal" class="absolute top-3 right-4 text-white text-3xl font-light hover:text-amber-300 transition-colors">&times;</button>
+            <h2 class="text-2xl font-bold text-amber-300 mb-4">The Story of Diwali</h2>
+            <div id="story-content" class="text-purple-100 max-h-72 overflow-y-auto pr-2">
+                 <div id="story-loading" class="flex flex-col items-center justify-center space-y-2 py-8">
+                    <div class="loader"></div>
+                    <p class="text-amber-300 text-sm">Unfolding an ancient tale...</p>
+                </div>
+                <p id="story-text" class="hidden"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Element References ---
+            const loadingIndicator = document.getElementById('loading');
+            const wishElement = document.getElementById('ai-wish');
+            const initialPromptElement = document.getElementById('initial-prompt');
+            const recipientInput = document.getElementById('recipient');
+            const personalizeBtn = document.getElementById('personalize-btn');
+            const storyBtn = document.getElementById('story-btn');
+            const storyModal = document.getElementById('story-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const storyLoading = document.getElementById('story-loading');
+            const storyText = document.getElementById('story-text');
+
+            // --- Sparkles Background Effect ---
+            const canvas = document.getElementById('sparkles-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+            const numParticles = 100;
+
+            class Particle {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.size = Math.random() * 2 + 1;
+                    this.speedX = Math.random() * 1 - 0.5;
+                    this.speedY = Math.random() * 1 - 0.5;
+                    this.color = `hsla(${Math.random() * 50 + 20}, 100%, 70%, ${Math.random()})`
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.size > 0.1) this.size -= 0.02;
+                }
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            function initParticles() {
+                particles = [];
+                for(let i = 0; i < numParticles; i++) {
+                    particles.push(new Particle(Math.random() * canvas.width, Math.random() * canvas.height));
+                }
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0,0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                    if(particles[i].size <= 0.1) {
+                         particles.splice(i, 1);
+                         particles.push(new Particle(Math.random() * canvas.width, Math.random() * canvas.height));
+                         i--;
+                    }
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            
+            initParticles();
+            animateParticles();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initParticles();
+            });
+
+
+            // --- Gemini API Call Logic ---
+            const apiKey = ""; // API key is handled by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            async function callGemini(prompt) {
+                const payload = { contents: [{ parts: [{ text: prompt }] }] };
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    return candidate.content.parts[0].text;
+                }
+                return null;
+            }
+
+            // --- Feature: AI Wish Generator ---
+            async function generateWish(prompt, fallback) {
+                wishElement.style.display = 'none';
+                initialPromptElement.style.display = 'none';
+                loadingIndicator.style.display = 'flex';
+                try {
+                    const text = await callGemini(prompt) || fallback;
+                    wishElement.innerText = text;
+                } catch (error) {
+                    console.error("Failed to fetch wish:", error);
+                    wishElement.innerText = fallback;
+                } finally {
+                    loadingIndicator.style.display = 'none';
+                    wishElement.style.display = 'block';
+                }
+            }
+            
+            personalizeBtn.addEventListener('click', () => {
+                const recipient = recipientInput.value.trim();
+                const sender = "Dinesh"; // Hardcoded sender's name
+
+                if (!recipient) {
+                    recipientInput.focus();
+                    recipientInput.classList.add('ring-2', 'ring-red-500');
+                    recipientInput.placeholder = "Please enter a name or title!";
+                    setTimeout(() => {
+                        recipientInput.classList.remove('ring-2', 'ring-red-500');
+                        recipientInput.placeholder = "E.g., My dear friend";
+                    }, 2500);
+                    return;
+                }
+                
+                const personalizedPrompt = `Write a short, warm, and festive Diwali greeting for "${recipient}", from "${sender}". The message should be about light, prosperity, and happiness. It must be signed off at the end with the sender's name, for example: "From, ${sender}" or "With love, ${sender}". Keep it to 2-3 sentences.`;
+
+                const personalizedFallback = `Wishing ${recipient} a Diwali that's filled with light, love, and laughter. May the coming year bring you prosperity and happiness! Warmly, ${sender}.`;
+
+                generateWish(personalizedPrompt, personalizedFallback);
+            });
+
+            // --- Feature: AI Diwali Story Teller ---
+            storyBtn.addEventListener('click', async () => {
+                storyModal.classList.remove('hidden');
+                storyText.classList.add('hidden');
+                storyLoading.style.display = 'flex';
+
+                const storyPrompt = "Tell a very short and simple story about the significance of Diwali, suitable for a greeting card. Explain why it is celebrated. Keep it under 150 words.";
+                const storyFallback = "Diwali, the festival of lights, celebrates the victory of good over evil. It marks the return of Lord Rama to his kingdom of Ayodhya after defeating the demon king Ravana. To welcome him back, the people lit rows of clay lamps, or 'diyas', turning the dark night into a day of celebration. Today, we light diyas to symbolize the triumph of light over darkness and knowledge over ignorance.";
+
+                try {
+                    const story = await callGemini(storyPrompt) || storyFallback;
+                    storyText.innerText = story;
+                } catch (error) {
+                     console.error("Failed to fetch story:", error);
+                     storyText.innerText = storyFallback;
+                } finally {
+                    storyLoading.style.display = 'none';
+                    storyText.classList.remove('hidden');
+                }
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                storyModal.classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
+
